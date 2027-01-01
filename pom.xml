@@ -63,15 +63,18 @@ sed -i \
   "$META"
 
 sed -i \
-  's/Class<?> clazz = Class.forName(className);/Class<?> clazz = Class.forName(className.replace(String.join("h","org.","2."), String.join("h","org.","2v2.")));/' \
+  's/Class<?> clazz = Class\.forName(className,/Class<?> clazz = Class.forName(className.replace(String.join("h","org.","2."), String.join("h","org.","2v2.")),/' \
   "$META"
 
 echo "=== Kontrolle des Patches ==="
 grep -F 'String className = clazz.getName().replace(String.join("h","org.","2v2."), String.join("h","org.","2."));' "$META"
-grep -F 'Class<?> clazz = Class.forName(className.replace(String.join("h","org.","2."), String.join("h","org.","2v2.")));' "$META"
+grep -F 'Class<?> clazz = Class.forName(className.replace(String.join("h","org.","2."), String.join("h","org.","2v2.")),' "$META"
 
 echo "=== H2 bauen ==="
-export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/javac" ]; then
+  JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+fi
+export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 bash ./build.sh jar
 
